@@ -43,6 +43,11 @@ class PermissionsSettings(BaseSettings):
     # Cache settings
     cache_ttl_seconds: int = 300  # 5 minutes default
 
+    # API prefix for route matching. When consuming apps mount routers with
+    # a prefix (e.g. include_router(router, prefix="/api/v1")), set this to
+    # match the seeded routes. Empty by default (no prefix).
+    api_prefix: str = ""
+
 
 try:
     settings = PermissionsSettings()

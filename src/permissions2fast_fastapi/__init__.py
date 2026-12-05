@@ -64,6 +64,9 @@ from .seeders_migration import adopt_explicit_seed_ids, build_seeder_engine  # n
 # import time (mirrors the register_seeder idiom; alembic-2fast change).
 from . import migrations as _migrations  # noqa: F401
 
+# FastAPI route protection dependencies
+from .dependencies import has_permission, has_role  # noqa: E402
+
 __all__ = [
     "__version__",
     # Models
@@ -84,4 +87,7 @@ __all__ = [
     # Seed-data migrations (uuid7 uniformization)
     "adopt_explicit_seed_ids",
     "build_seeder_engine",
+    # FastAPI route protection dependencies
+    "has_permission",
+    "has_role",
 ]
