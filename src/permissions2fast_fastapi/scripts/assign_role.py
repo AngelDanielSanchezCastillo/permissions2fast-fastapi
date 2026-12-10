@@ -15,8 +15,9 @@ import argparse
 import asyncio
 import sys
 
-from oauth2fast_fastapi.database import get_db_engine, shutdown_database, startup_database
+from oauth2fast_fastapi.database import shutdown_database, startup_database
 from oauth2fast_fastapi.models.user_model import User
+from pgsqlasync2fast_fastapi.connection import get_manager
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -81,7 +82,7 @@ async def _main_async(args: argparse.Namespace) -> None:
     """Async entry point for the CLI."""
     await startup_database()
 
-    engine = get_db_engine("auth")
+    engine = get_manager().get_engine("auth")
     async with AsyncSession(engine, expire_on_commit=False) as session:
         try:
             result = await assign_role_to_user(

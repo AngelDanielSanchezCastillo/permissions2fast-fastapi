@@ -15,6 +15,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from tools2fast_fastapi import AuthError
 
 from .services import access_service, role_service
+from .settings import settings
 
 
 def has_role(
@@ -82,7 +83,27 @@ def has_permission(
             route_to_check = permission_route
         else:
             fastapi_route = request.scope.get("route")
-            route_to_check = fastapi_route.path if fastapi_route else request.url.path
+            route_template = fastapi_route.path if fastapi_route else request.url.path
+
+            # Normalize route template with api_prefix if configured.
+            # This handles the case where routers are mounted with a prefix
+            # (e.g. include_router(router, prefix="/api/v1")) and seeded routes
+            # include that prefix.
+            api_prefix = settings.api_prefix
+            if api_prefix:
+                # Ensure prefix starts with "/"
+                if not api_prefix.startswith("/"):
+                    api_prefix = f"/{api_prefix}"
+                # Remove trailing slash
+                api_prefix = api_prefix.rstrip("/")
+                # If route doesn't already have the prefix, prepend it
+                if not route_template.startswith(api_prefix):
+                    route_to_check = f"{api_prefix}{route_template}"
+                else:
+                    route_to_check = route_template
+            else:
+                route_to_check = route_template
+
         method_to_check = method or request.method
 
         is_allowed = await access_service.check_user_access(
